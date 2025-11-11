@@ -1,0 +1,124 @@
+#include <iostream>
+#include <string>
+#include <cmath>
+using namespace std;
+
+// 1. Function to display system startup message
+void systemStartup() {
+    cout << "=== Electric Vehicle System Initialized ===" << endl;
+}
+
+// 2. Function to check battery voltage status
+bool checkBatteryVoltage(float voltage) {
+    if (voltage < 300.0) {
+        cout << "Warning: Low Battery Voltage!" << endl;
+        return false;
+    } else if (voltage > 420.0) {
+        cout << "Warning: Over Voltage Detected!" << endl;
+        return false;
+    }
+    cout << "Battery Voltage Normal." << endl;
+    return true;
+}
+
+// 3. Function to calculate State of Charge (SOC)
+float calculateSOC(float currentCharge, float maxCharge) {
+    float soc = (currentCharge / maxCharge) * 100;
+    return soc;
+}
+
+// 4. Function to estimate State of Health (SOH)
+float calculateSOH(int chargeCycles, int maxCycles) {
+    float soh = (1.0 - (float)chargeCycles / maxCycles) * 100;
+    return soh;
+}
+
+// 5. Function to monitor battery temperature
+bool checkTemperature(float temperature) {
+    if (temperature > 55.0) {
+        cout << "Warning: Battery Overheated!" << endl;
+        return false;
+    } else if (temperature < 0.0) {
+        cout << "Warning: Battery Too Cold!" << endl;
+        return false;
+    }
+    cout << "Battery Temperature Normal." << endl;
+    return true;
+}
+
+// 6. Function to estimate remaining range
+float estimateRange(float soc, float maxRange) {
+    return (soc / 100.0) * maxRange;
+}
+
+// 7. Function to control charging mode
+void chargingControl(bool plugConnected, float &soc) {
+    if (plugConnected) {
+        if (soc < 100) {
+            soc += 5; // charging step
+            if (soc > 100) soc = 100;
+            cout << "Charging... Current SOC: " << soc << "%" << endl;
+        } else {
+            cout << "Battery Fully Charged." << endl;
+        }
+    } else {
+        cout << "Charger Not Connected." << endl;
+    }
+}
+
+// 8. Function to check isolation status
+bool checkIsolation(float insulationResistance) {
+    if (insulationResistance < 500.0) {
+        cout << "Warning: Isolation Fault Detected!" << endl;
+        return false;
+    }
+    cout << "Isolation OK." << endl;
+    return true;
+}
+
+// 9. Function to display system summary
+void displaySummary(float voltage, float soc, float soh, float temp, float range) {
+    cout << "\n=== EV System Summary ===" << endl;
+    cout << "Battery Voltage : " << voltage << " V" << endl;
+    cout << "State of Charge : " << soc << " %" << endl;
+    cout << "State of Health : " << soh << " %" << endl;
+    cout << "Battery Temp    : " << temp << " °C" << endl;
+    cout << "Estimated Range : " << range << " km" << endl;
+    cout << "==========================" << endl;
+}
+
+// 10. Function to display system shutdown message
+void systemShutdown() {
+    cout << "=== EV System Shutting Down ===" << endl;
+}
+
+// Main function
+int main() {
+    systemStartup();
+
+    float voltage = 380.0;
+    float currentCharge = 45.0;
+    float maxCharge = 60.0;
+    float temperature = 35.0;
+    int chargeCycles = 400;
+    int maxCycles = 1000;
+    float insulationResistance = 800.0;
+    float maxRange = 320.0;
+
+    bool voltageOK = checkBatteryVoltage(voltage);
+    bool tempOK = checkTemperature(temperature);
+    bool isolationOK = checkIsolation(insulationResistance);
+
+    float soc = calculateSOC(currentCharge, maxCharge);
+    float soh = calculateSOH(chargeCycles, maxCycles);
+    float range = estimateRange(soc, maxRange);
+
+    if (voltageOK && tempOK && isolationOK)
+        displaySummary(voltage, soc, soh, temperature, range);
+
+    // Simulate charging
+    chargingControl(true, soc);
+
+    systemShutdown();
+    return 0;
+}
